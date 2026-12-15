@@ -4,6 +4,7 @@
     "name": "Khachatur Gharibyan",
     "url": "https://woobladub.com"
   },
+  "description": "WooblaDub plugins: remove background music from video while keeping dialogue and sound effects.",
   "plugins": [
     {
       "name": "woobladub",
