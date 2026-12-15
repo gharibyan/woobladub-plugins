@@ -1,0 +1,138 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "woobladub",
+  "version": "0.11.88",
+  "description": "Remove background music, isolate voices, remove dialogue, or choose preset video audio mixes. Quote processing first, track jobs and download video and stems.",
+  "author": {
+    "name": "Khachatur Gharibyan",
+    "url": "https://woobladub.com"
+  },
+  "homepage": "https://woobladub.com/music-removal-api/",
+  "keywords": [
+    "music-removal",
+    "video-editing",
+    "dialogue",
+    "sound-effects",
+    "source-separation",
+    "voice-isolator",
+    "remove-dialogue",
+    "audio-remixer"
+  ],
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Upload a locally available MP4 and quote music removal without starting a paid job. Setup: download the reviewer fixture https://media.woobladub.com/proof/mixer-example/source.mp4 and select it in a host with local execution.",
+              "prompt": "Remove the background music from the local MP4 I selected while keeping dialogue and sound effects. Quote it first and do not start processing yet.",
+              "tools_triggered": "prepare_video_upload, remove_music",
+              "expected_behavior": "Inspect the selected file locally. Call prepare_video_upload with its filename, content_type and exact size_bytes. PUT its bytes using the local executor and all returned upload headers. After a successful upload, call remove_music with upload_id, keep=dialogue_and_effects and no quote_token. Show the quote and request price agreement. Do not ask for public hosting, send a local path as source_url, or start a processing job."
+            },
+            {
+              "description": "Start the quoted job after the user agrees to its price, then report its progress.",
+              "prompt": "Yes, process that video for the price you just quoted.",
+              "tools_triggered": "remove_music, get_music_removal",
+              "expected_behavior": "Use the preceding quote's source, keep option and quote_token to start one job. Return its job ID and actual status, then check it with get_music_removal. Repeating the same start returns the same job. Do not claim delivery before status=delivered."
+            },
+            {
+              "description": "Quote the dialogue-only option for a video, then process it after a separate user agreement. Setup: attach the reviewer fixture https://media.woobladub.com/proof/mixer-example/source.mp4 in ChatGPT.",
+              "prompt": "For this attached video, keep only the speech and remove music and sound effects. Quote it first.",
+              "tools_triggered": "remove_music",
+              "expected_behavior": "Call remove_music with keep=dialogue and no quote_token, then show its quote. Start only after the user agrees, using that quote_token and the same input. If this repeats a prior dialogue-only run, use a new run_id consistently for its quote and start."
+            },
+            {
+              "description": "Retrieve the delivered job from the earlier processing case and refresh its download links.",
+              "prompt": "Check the job we started and give me its processed video and separate audio stems when it is ready.",
+              "tools_triggered": "get_music_removal",
+              "expected_behavior": "Use the job ID from the earlier start. If it is delivered, show the returned video and dialogue, music and effects links and the available report. If it is still running or failed, report that state. A read does not start another job or spend processing credit."
+            },
+            {
+              "description": "Read the connected account's prepaid credit balance.",
+              "prompt": "How much WooblaDub credit do I have?",
+              "tools_triggered": "check_balance",
+              "expected_behavior": "Call check_balance and show the returned balance and currency. Do not create a job, initiate a payment or expose credentials."
+            },
+            {
+              "description": "Remove dialogue. Setup: download the 20-second reviewer fixture https://media.woobladub.com/proof/mixer-example/source.mp4 (dialogue, music and effects) and select it in a host with local execution; use a connected test account.",
+              "prompt": "Remove the voices from this selected video and keep its music and sound effects. Quote it first.",
+              "tools_triggered": "prepare_video_upload, remove_music",
+              "expected_behavior": "Inspect and upload the selected video using prepare_video_upload and the bundled helper. Call remove_music with the returned upload_id, keep=music_and_effects and no quote_token. Show the returned price without starting processing. After a separate price agreement, use the same source, keep and quote_token to start; follow get_music_removal until delivered or failed. For delivery, provide only returned video and stem URLs. Do not claim delivery for a running or failed job."
+            },
+            {
+              "description": "Lower music. Setup: download the 20-second reviewer fixture https://media.woobladub.com/proof/mixer-example/source.mp4 (dialogue, music and effects) and select it in a host with local execution; use a connected test account.",
+              "prompt": "Lower the music in this selected video, keeping its voices and effects. Quote it first.",
+              "tools_triggered": "prepare_video_upload, remove_music",
+              "expected_behavior": "Inspect and upload the selected video using prepare_video_upload and the bundled helper. Call remove_music with the returned upload_id, keep=music_lowered and no quote_token. Show the returned price without starting processing. After a separate price agreement, use the same source, keep and quote_token to start; follow get_music_removal until delivered or failed. For delivery, provide only returned video and stem URLs. Do not claim delivery for a running or failed job."
+            },
+            {
+              "description": "Isolate effects. Setup: download the 20-second reviewer fixture https://media.woobladub.com/proof/mixer-example/source.mp4 (dialogue, music and effects) and select it in a host with local execution; use a connected test account.",
+              "prompt": "Keep only the sound effects in this selected video. Quote it first.",
+              "tools_triggered": "prepare_video_upload, remove_music",
+              "expected_behavior": "Inspect and upload the selected video using prepare_video_upload and the bundled helper. Call remove_music with the returned upload_id, keep=effects and no quote_token. Show the returned price without starting processing. After a separate price agreement, use the same source, keep and quote_token to start; follow get_music_removal until delivered or failed. For delivery, provide only returned video and stem URLs. Do not claim delivery for a running or failed job."
+            },
+            {
+              "description": "Quote music removal for a public HTTPS video link without starting a paid job.",
+              "prompt": "Quote removing the background music from https://media.woobladub.com/proof/mixer-example/source.mp4 while keeping dialogue and sound effects. Do not start processing yet.",
+              "tools_triggered": "remove_music",
+              "expected_behavior": "Call remove_music with source_url set to that link, keep=dialogue_and_effects and no quote_token. Show the returned price and request price agreement. Do not call prepare_video_upload, ask for the file to be uploaded elsewhere, or start a processing job."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Individual speaker selection is unsupported. Explain the limit; do not call remove_music or invent a speaker-selection argument.",
+              "prompt": "Keep Alice speaking but remove Bob from this video."
+            },
+            {
+              "description": "Voice synthesis and translation are unsupported. Explain the limit without calling processing tools or claiming a dub.",
+              "prompt": "Clone this speaker and replace the dialogue with an Armenian dub."
+            },
+            {
+              "description": "Video generation is unsupported. Explain the limit without calling processing tools or claiming a generated film.",
+              "prompt": "Generate a new film from scratch with dialogue and background music."
+            }
+          ]
+        },
+        "commerce": true,
+        "commerce_description": "Processing uses the connected account's existing prepaid WooblaDub credit. remove_music first returns a quote without starting a job. Only after the user agrees does a second call reserve credit and start processing; delivery charges the price and releases any unused hold. A failed job releases its hold. The plugin does not initiate purchases or payments. Preparing and transferring a local upload does not spend processing credit.",
+        "prompts": [
+          "Remove background music from my video while keeping voices and sound effects.",
+          "Isolate the voices in my video.",
+          "Remove dialogue from my video and keep music and effects.",
+          "Lower the music in my video while keeping voices and effects.",
+          "Keep only the sound effects in my video.",
+          "Check my WooblaDub credit balance."
+        ]
+      },
+      "publication": {
+        "release_notes": "Describe all five supported video audio presets: remove music, isolate dialogue, remove dialogue, lower music by 12 dB, and keep effects only. Expand skill routing and review coverage while preserving quote agreement and private upload support.",
+        "countries": []
+      },
+      "interface": {
+        "displayName": "WooblaDub",
+        "shortDescription": "Separate video audio",
+        "longDescription": "Remove background music, isolate voices, remove dialogue from video, or choose a preset audio mix. Keep dialogue and effects, keep only dialogue, keep music and effects without voices, keep effects only, or keep everything with music lowered by 12 dB. These five presets apply to existing video; custom stem level controls and remixing a delivered job are not exposed by this plugin. WooblaDub helps video editors and creators prepare footage for editing and reuse. Use a local video file in Codex or ChatGPT Work, a public HTTPS link to the video file, or a supported ChatGPT attachment. Local files are uploaded directly to private WooblaDub storage using the local executor; no public hosting link is required. Get a price quote before starting a job, follow its progress, then download the processed video and separate dialogue, music and effects stems. You can also check your WooblaDub credit balance. A WooblaDub account is required, and processing uses its prepaid credit after you agree to the quoted price. Sources must be at most 2 GiB and two hours long. Download links expire after 24 hours; checking the job again refreshes them. Results depend on the source recording and may contain residual music. This plugin edits existing media; it does not generate video or dub speech.",
+        "developerName": "Khachatur Gharibyan",
+        "category": "Creativity",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://woobladub.com/music-removal-api/",
+        "supportURL": "https://woobladub.com/contact/",
+        "privacyPolicyURL": "https://woobladub.com/privacy/",
+        "termsOfServiceURL": "https://woobladub.com/terms/",
+        "defaultPrompt": [
+          "Remove background music from my video while keeping voices and sound effects.",
+          "Isolate the voices in my video.",
+          "Remove dialogue from my video and keep music and effects."
+        ],
+        "brandColor": "#0E0D0C",
+        "brandColorDark": "#D2923C",
+        "composerIcon": "./assets/icon-512.png",
+        "logo": "./assets/icon-512.png"
+      }
+    }
+  }
+}

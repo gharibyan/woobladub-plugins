@@ -1,0 +1,28 @@
+{
+  "name": "woobladub",
+  "displayName": "WooblaDub",
+  "version": "0.11.88",
+  "description": "Remove background music, isolate voices, remove dialogue, or choose preset video audio mixes. Quote processing first, track jobs and download video and stems.",
+  "author": {
+    "name": "Khachatur Gharibyan",
+    "url": "https://woobladub.com"
+  },
+  "homepage": "https://woobladub.com/music-removal-api/",
+  "repository": "https://github.com/gharibyan/woobladub-plugins",
+  "license": "MIT",
+  "keywords": [
+    "music-removal",
+    "video-editing",
+    "dialogue",
+    "sound-effects",
+    "source-separation",
+    "voice-isolator",
+    "remove-dialogue",
+    "audio-remixer"
+  ],
+  "icon": "./assets/icon-512.png",
+  "documentationUrl": "https://woobladub.com/music-removal-api/",
+  "supportUrl": "https://woobladub.com/contact/",
+  "privacyPolicyUrl": "https://woobladub.com/privacy/",
+  "termsOfServiceUrl": "https://woobladub.com/terms/"
+}

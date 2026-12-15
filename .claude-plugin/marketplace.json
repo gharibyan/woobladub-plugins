@@ -1,0 +1,14 @@
+{
+  "name": "woobladub",
+  "owner": {
+    "name": "Khachatur Gharibyan",
+    "url": "https://woobladub.com"
+  },
+  "plugins": [
+    {
+      "name": "woobladub",
+      "source": "./plugins/woobladub",
+      "description": "Remove background music, isolate voices, remove dialogue, or choose preset video audio mixes from Claude Code."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "woobladub": {
+      "type": "http",
+      "url": "https://mcp.woobladub.com/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "cimd"
+            },
+            "baseScopes": ["music_removal", "offline_access"]
+          }
+        }
+      }
+    }
+  }
+}
