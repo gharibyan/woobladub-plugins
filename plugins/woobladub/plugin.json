@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "woobladub",
-  "version": "0.11.88",
+  "version": "0.11.89",
   "description": "Remove background music, isolate voices, remove dialogue, or choose preset video audio mixes. Quote processing first, track jobs and download video and stems.",
   "author": {
     "name": "Khachatur Gharibyan",
